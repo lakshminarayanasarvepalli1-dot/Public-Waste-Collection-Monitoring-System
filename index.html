@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Public Waste Collection Monitoring System | Clean Community</title>
+  
+  <!-- FontAwesome for Civic & Status Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Leaflet CSS for OpenStreetMap (Free, No API Keys) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+  
+  <!-- Custom Modern Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- =========================================================================
+       TOP DEMO NOTICE BANNER
+       ========================================================================= -->
+  <aside class="demo-banner">
+    <div class="container demo-banner-content">
+      <span class="demo-badge"><i class="fa-solid fa-flask"></i> DEMO MODE</span>
+      <span>College Community Project Demo • All reports saved in browser localStorage (no external database required)</span>
+      <div class="demo-actions" style="margin-left: auto;">
+        <button class="btn-reset-demo" id="btn-reset-demo-banner" title="Restore sample complaints for presentation">
+          <i class="fa-solid fa-rotate-left"></i> Reset Demo Data
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       MAIN SITE HEADER & NAVIGATION
+       ========================================================================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand-logo" data-view="home">
+        <div class="logo-icon-wrap">
+          <i class="fa-solid fa-recycle"></i>
+        </div>
+        <div>
+          <div>CleanCity<span style="color: var(--primary-green);">Monitor</span></div>
+          <span class="brand-text-subtitle">Waste Monitoring System</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="main-nav">
+        <a href="#home" class="nav-link active" data-view="home">
+          <i class="fa-solid fa-house"></i> Home
+        </a>
+        <a href="#report" class="nav-link" data-view="report">
+          <i class="fa-solid fa-camera"></i> Report Garbage
+        </a>
+        <a href="#track" class="nav-link" data-view="track">
+          <i class="fa-solid fa-magnifying-glass-location"></i> Track Complaint
+        </a>
+        <a href="#my-complaints" class="nav-link" data-view="my-complaints">
+          <i class="fa-solid fa-list-check"></i> My Complaints
+        </a>
+        <a href="#dashboard" class="nav-link admin-pill" data-view="dashboard">
+          <i class="fa-solid fa-shield-halved"></i> Municipal Dashboard
+        </a>
+        <a href="#analytics" class="nav-link" data-view="analytics">
+          <i class="fa-solid fa-chart-pie"></i> Analytics
+        </a>
+        <a href="#about" class="nav-link" data-view="about">
+          <i class="fa-solid fa-circle-info"></i> About
+        </a>
+      </nav>
+
+      <!-- Mobile Hamburger Toggle -->
+      <button class="mobile-menu-btn" id="btn-mobile-toggle" aria-label="Toggle navigation">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Menu -->
+  <nav class="mobile-nav-drawer" id="mobile-drawer">
+    <a href="#home" class="nav-link" data-view="home"><i class="fa-solid fa-house"></i> Home</a>
+    <a href="#report" class="nav-link" data-view="report"><i class="fa-solid fa-camera"></i> Report Garbage</a>
+    <a href="#track" class="nav-link" data-view="track"><i class="fa-solid fa-magnifying-glass-location"></i> Track Complaint</a>
+    <a href="#my-complaints" class="nav-link" data-view="my-complaints"><i class="fa-solid fa-list-check"></i> My Complaints</a>
+    <a href="#dashboard" class="nav-link" data-view="dashboard"><i class="fa-solid fa-shield-halved"></i> Municipal Dashboard</a>
+    <a href="#analytics" class="nav-link" data-view="analytics"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+    <a href="#about" class="nav-link" data-view="about"><i class="fa-solid fa-circle-info"></i> About Project</a>
+  </nav>
+
+  <!-- =========================================================================
+       MAIN APPLICATION VIEWS (SPA ARCHITECTURE)
+       ========================================================================= -->
+  <main class="main-view-container container">
+
+    <!-- -----------------------------------------------------------------------
+         VIEW 1: HOME PAGE
+         ----------------------------------------------------------------------- -->
+    <section id="view-home" class="page-view active">
+      <!-- Hero Section -->
+      <div class="hero-section">
+        <div class="hero-content">
+          <div class="hero-pill">
+            <i class="fa-solid fa-leaf"></i> Empowering Citizens & Municipalities
+          </div>
+          <h1 class="hero-title">
+            Public Waste Collection <span>Monitoring System</span>
+          </h1>
+          <p class="hero-subtitle">
+            Spot uncollected garbage in your neighborhood? Snap a photo, share your location, and report it directly to local municipal authorities. Track resolution in real time.
+          </p>
+          <div class="hero-cta-group">
+            <button class="btn btn-primary btn-lg" data-view="report">
+              <i class="fa-solid fa-circle-plus"></i> Report Garbage Now
+            </button>
+            <button class="btn btn-secondary btn-lg" data-view="track">
+              <i class="fa-solid fa-magnifying-glass"></i> Track My Complaints
+            </button>
+            <button class="btn btn-outline-green btn-lg" data-view="dashboard" style="color: #86efac; border-color: #86efac;">
+              <i class="fa-solid fa-building-columns"></i> Municipal Portal
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Statistics Counter Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon total"><i class="fa-solid fa-bullhorn"></i></div>
+          <div class="stat-details">
+            <h3 id="home-stat-total">0</h3>
+            <p>Total Reports</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon pending"><i class="fa-solid fa-clock-rotate-left"></i></div>
+          <div class="stat-details">
+            <h3 id="home-stat-pending">0</h3>
+            <p>Pending Review</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon progress"><i class="fa-solid fa-truck"></i></div>
+          <div class="stat-details">
+            <h3 id="home-stat-progress">0</h3>
+            <p>In Progress</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon resolved"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="stat-details">
+            <h3 id="home-stat-resolved">0</h3>
+            <p>Resolved Cleanups</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- How It Works in 3 Simple Steps -->
+      <section class="steps-section">
+        <div class="section-header">
+          <h2>How It Works in 3 Simple Steps</h2>
+          <p>Citizens and municipal workers work together for a cleaner, healthier city.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-number">1</div>
+            <div class="step-icon-wrap"><i class="fa-solid fa-camera-retro"></i></div>
+            <h4>Report &amp; Snap</h4>
+            <p>Spot waste, take a photograph, and capture GPS location with one tap or specify your street.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">2</div>
+            <div class="step-icon-wrap"><i class="fa-solid fa-route"></i></div>
+            <h4>Authority Dispatched</h4>
+            <p>Municipal ward officers inspect complaints, dispatch cleanup vehicles, and log live status updates.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">3</div>
+            <div class="step-icon-wrap"><i class="fa-solid fa-square-check"></i></div>
+            <h4>Track &amp; Clean</h4>
+            <p>Track your complaint ID on a visual timeline and receive confirmation once the area is cleaned.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live City Map Overview -->
+      <div class="home-map-card">
+        <div class="home-map-header">
+          <div>
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--charcoal-dark);">
+              <i class="fa-solid fa-map-location-dot" style="color: var(--primary-green);"></i> Active Garbage Spots in City
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary);">Interactive OpenStreetMap displaying community reports and cleanup status pins.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="MapManager.refreshHomeMarkers()">
+            <i class="fa-solid fa-arrows-rotate"></i> Refresh Map
+          </button>
+        </div>
+        <div id="home-mini-map"></div>
+      </div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW 2: REPORT GARBAGE FORM
+         ----------------------------------------------------------------------- -->
+    <section id="view-report" class="page-view">
+      <div class="form-container-card">
+        <div style="text-align: center; margin-bottom: 28px;">
+          <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--charcoal-dark); margin-bottom: 6px;">
+            <i class="fa-solid fa-file-pen" style="color: var(--primary-green);"></i> Report Garbage Issue
+          </h2>
+          <p style="color: var(--text-secondary); font-size: 0.95rem;">
+            Submit details of uncollected waste or illegal dumping for immediate municipal action.
+          </p>
+        </div>
+
+        <form id="garbage-report-form">
+          <div class="form-grid-2">
+            <!-- Citizen Name -->
+            <div class="form-group">
+              <label class="form-label" for="report-citizen-name">
+                Citizen Name <span class="required">*</span>
+              </label>
+              <input type="text" id="report-citizen-name" class="form-control" placeholder="e.g. Rahul Sharma" required>
+            </div>
+
+            <!-- Mobile Number (Optional for Demo) -->
+            <div class="form-group">
+              <label class="form-label" for="report-mobile">
+                Mobile Number <span style="font-size: 0.78rem; color: #64748b;">(Optional in demo)</span>
+              </label>
+              <input type="tel" id="report-mobile" class="form-control" placeholder="e.g. 9876543210">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <!-- Category -->
+            <div class="form-group">
+              <label class="form-label" for="report-category">
+                Garbage Category <span class="required">*</span>
+              </label>
+              <select id="report-category" class="form-control" required>
+                <!-- Filled dynamically by report.js -->
+              </select>
+            </div>
+
+            <!-- Area / Ward -->
+            <div class="form-group">
+              <label class="form-label" for="report-area">
+                Area / Ward Name <span class="required">*</span>
+              </label>
+              <select id="report-area" class="form-control" required>
+                <!-- Filled dynamically by report.js -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Street / Landmark Details -->
+          <div class="form-group">
+            <label class="form-label" for="report-street">
+              Street Name / Specific Landmark
+            </label>
+            <input type="text" id="report-street" class="form-control" placeholder="e.g. Opposite Main Supermarket, Near Water Tank">
+            <span class="form-helper">Help municipal truck drivers identify the exact dumping spot.</span>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <label class="form-label" for="report-desc">
+              Description of the Garbage Issue <span class="required">*</span>
+            </label>
+            <textarea id="report-desc" class="form-control" rows="3" placeholder="Describe the type of waste, foul smell, how long it has been sitting there, or if it blocks traffic..." required></textarea>
+          </div>
+
+          <!-- Photograph Upload -->
+          <div class="form-group">
+            <label class="form-label">
+              Upload Photograph of Garbage <span class="required">*</span>
+            </label>
+            <div class="photo-upload-zone" id="photo-upload-zone">
+              <input type="file" id="report-photo-input" accept="image/*" style="display: none;">
+              <div id="photo-prompt-text">
+                <div class="upload-icon-circle"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                <strong style="color: var(--charcoal-dark); font-size: 0.95rem;">Click to browse or take photo</strong>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Supports JPG, PNG, WebP (Max 5MB). In demo mode, sample photo will be generated if not chosen.</p>
+              </div>
+              <div class="photo-preview-wrap" id="photo-preview-wrap">
+                <img id="photo-preview-img" src="" alt="Garbage Preview">
+                <button type="button" class="btn-remove-photo" id="btn-remove-photo" title="Remove photo">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Location Picker & Map -->
+          <div class="location-picker-wrap">
+            <div class="location-btn-row">
+              <button type="button" class="btn btn-outline-green btn-sm" id="btn-get-gps">
+                <i class="fa-solid fa-location-crosshairs"></i> Capture GPS Location
+              </button>
+              <span id="gps-status-text" style="font-size: 0.82rem; color: var(--text-secondary);">
+                Click to detect current GPS or drag the pin on map.
+              </span>
+            </div>
+
+            <!-- Lat / Lng Hidden or Readonly -->
+            <input type="hidden" id="report-lat" value="28.6139">
+            <input type="hidden" id="report-lng" value="77.2090">
+            <div id="coords-display" style="font-size: 0.78rem; color: var(--charcoal-muted); margin-bottom: 6px; font-weight: 600;">
+              Selected: 28.61390, 77.20900 (Click anywhere on map to reposition)
+            </div>
+
+            <div id="report-map"></div>
+          </div>
+
+          <!-- Submit Button -->
+          <div style="text-align: center; margin-top: 24px;">
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; max-width: 340px;">
+              <i class="fa-solid fa-paper-plane"></i> Submit Waste Report
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW 3: COMPLAINT TRACKING
+         ----------------------------------------------------------------------- -->
+    <section id="view-track" class="page-view">
+      <!-- Search Input Card -->
+      <div class="track-search-card">
+        <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--charcoal-dark); margin-bottom: 6px;">
+          <i class="fa-solid fa-magnifying-glass-location" style="color: var(--primary-green);"></i> Track Your Complaint
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">
+          Enter your unique Complaint ID (e.g., <strong>PWC-2026-1001</strong>) to view status updates and timeline.
+        </p>
+
+        <div class="track-input-group">
+          <input type="text" id="tracking-id-input" class="form-control" placeholder="Enter Complaint ID (e.g. PWC-2026-1001)">
+          <button class="btn btn-primary" id="btn-search-tracking">
+            <i class="fa-solid fa-magnifying-glass"></i> Track
+          </button>
+        </div>
+
+        <div style="margin-top: 14px; font-size: 0.8rem; color: #64748b;">
+          Quick Demo IDs:
+          <a href="javascript:void(0)" onclick="App.trackComplaintById('PWC-2026-1001')" style="color: var(--primary-green); font-weight: 600; margin: 0 4px;">PWC-2026-1001</a> •
+          <a href="javascript:void(0)" onclick="App.trackComplaintById('PWC-2026-1002')" style="color: var(--primary-green); font-weight: 600; margin: 0 4px;">PWC-2026-1002</a> •
+          <a href="javascript:void(0)" onclick="App.trackComplaintById('PWC-2026-1003')" style="color: var(--primary-green); font-weight: 600; margin: 0 4px;">PWC-2026-1003</a>
+        </div>
+      </div>
+
+      <!-- Not Found Box -->
+      <div id="tracking-not-found" class="empty-state" style="display: none;">
+        <div class="empty-state-icon"><i class="fa-solid fa-circle-question"></i></div>
+        <h3>No Complaint Found</h3>
+        <p>No complaint found with ID: <strong id="queried-complaint-id"></strong>. Please verify the ID or check the My Complaints page.</p>
+        <button class="btn btn-secondary btn-sm" data-view="my-complaints">Browse My Complaints</button>
+      </div>
+
+      <!-- Result Card -->
+      <div id="tracking-result-card" class="track-result-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <span style="font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Complaint Record</span>
+            <h2 id="track-display-id" style="font-size: 1.6rem; color: var(--primary-green); font-weight: 800;">PWC-2026-XXXX</h2>
+          </div>
+          <span id="track-display-status" class="status-badge status-submitted">Submitted</span>
+        </div>
+
+        <!-- 4-Stage Visual Timeline -->
+        <div class="timeline-track">
+          <!-- Step 1: Submitted -->
+          <div class="timeline-step" id="step-submitted">
+            <div class="timeline-step-circle"><i class="fa-solid fa-clipboard-check"></i></div>
+            <div class="timeline-step-title">Submitted</div>
+            <div class="timeline-step-time" id="step-time-submitted">-</div>
+          </div>
+          <!-- Step 2: Pending -->
+          <div class="timeline-step" id="step-pending">
+            <div class="timeline-step-circle"><i class="fa-solid fa-clock"></i></div>
+            <div class="timeline-step-title">Pending</div>
+            <div class="timeline-step-time" id="step-time-pending">-</div>
+          </div>
+          <!-- Step 3: In Progress -->
+          <div class="timeline-step" id="step-in-progress">
+            <div class="timeline-step-circle"><i class="fa-solid fa-truck-moving"></i></div>
+            <div class="timeline-step-title">In Progress</div>
+            <div class="timeline-step-time" id="step-time-in-progress">-</div>
+          </div>
+          <!-- Step 4: Resolved -->
+          <div class="timeline-step" id="step-resolved">
+            <div class="timeline-step-circle"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="timeline-step-title">Resolved</div>
+            <div class="timeline-step-time" id="step-time-resolved">-</div>
+          </div>
+        </div>
+
+        <!-- Authority Resolution Note if any -->
+        <div id="track-resolution-box" class="resolution-note-box" style="display: none;">
+          <h4><i class="fa-solid fa-certificate"></i> Municipal Resolution Update</h4>
+          <p id="track-resolution-note"></p>
+        </div>
+
+        <!-- Complaint Details Grid -->
+        <div class="detail-summary-grid">
+          <div>
+            <div class="detail-item">
+              <span class="detail-label">Reported By</span>
+              <div class="detail-value" id="track-display-citizen">-</div>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Garbage Category</span>
+              <div class="detail-value" id="track-display-cat">-</div>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Submission Date &amp; Time</span>
+              <div class="detail-value" id="track-display-date">-</div>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Area / Ward</span>
+              <div class="detail-value" id="track-display-area">-</div>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Location Landmark</span>
+              <div class="detail-value" id="track-display-address">-</div>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">GPS Coordinates</span>
+              <div class="detail-value" id="track-display-coords" style="font-family: monospace;">-</div>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Issue Description</span>
+              <p style="font-size: 0.9rem; color: #475569; margin-top: 4px;" id="track-display-desc">-</p>
+            </div>
+          </div>
+
+          <div>
+            <span class="detail-label" style="display: block; margin-bottom: 6px;">Submitted Photo</span>
+            <div class="detail-photo-wrap">
+              <img id="track-display-photo" src="" alt="Complaint Photo">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW 4: MY COMPLAINTS
+         ----------------------------------------------------------------------- -->
+    <section id="view-my-complaints" class="page-view">
+      <div class="view-header-bar">
+        <div>
+          <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--charcoal-dark);">
+            <i class="fa-solid fa-list-check" style="color: var(--primary-green);"></i> My Submitted Complaints
+          </h2>
+          <p style="color: var(--text-secondary); font-size: 0.95rem;">
+            List of all waste collection reports stored in your demo session.
+          </p>
+        </div>
+
+        <!-- Filter Pill Buttons -->
+        <div class="filter-button-group" id="my-complaints-filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="submitted">Submitted</button>
+          <button class="filter-btn" data-filter="pending">Pending</button>
+          <button class="filter-btn" data-filter="in-progress">In Progress</button>
+          <button class="filter-btn" data-filter="resolved">Resolved</button>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div class="complaints-card-grid" id="my-complaints-grid">
+        <!-- Rendered dynamically by my-complaints.js -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="my-complaints-empty" class="empty-state" style="display: none;">
+        <div class="empty-state-icon"><i class="fa-solid fa-trash-can-arrow-up"></i></div>
+        <h3>No Complaints Found</h3>
+        <p>No complaints match the selected status filter.</p>
+        <button class="btn btn-primary btn-sm" data-view="report">File a New Report</button>
+      </div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW 5: MUNICIPAL AUTHORITY DASHBOARD
+         ----------------------------------------------------------------------- -->
+    <section id="view-dashboard" class="page-view">
+      <!-- Admin Callout Header -->
+      <div class="admin-badge-callout">
+        <div class="admin-title-wrap">
+          <h2><i class="fa-solid fa-shield-halved" style="color: var(--accent-green);"></i> Municipal Authority Management Console</h2>
+          <p style="font-size: 0.85rem; color: #cbd5e1; margin-top: 4px;">
+            Authorized Ward Sanitation Officers can review complaints, dispatch waste trucks, update statuses, and log resolution notes.
+          </p>
+        </div>
+        <button class="btn btn-primary btn-sm" data-view="analytics">
+          <i class="fa-solid fa-chart-line"></i> View City Analytics
+        </button>
+      </div>
+
+      <!-- Stats Summary Row -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon total"><i class="fa-solid fa-inbox"></i></div>
+          <div class="stat-details">
+            <h3 id="admin-stat-total">0</h3>
+            <p>Total Filed</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon pending"><i class="fa-solid fa-hourglass-half"></i></div>
+          <div class="stat-details">
+            <h3 id="admin-stat-pending">0</h3>
+            <p>Pending / Unassigned</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon progress"><i class="fa-solid fa-truck-pickup"></i></div>
+          <div class="stat-details">
+            <h3 id="admin-stat-progress">0</h3>
+            <p>Dispatched / Progress</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon resolved"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="stat-details">
+            <h3 id="admin-stat-resolved">0</h3>
+            <p>Resolved</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Filter Bar -->
+      <div class="table-filter-bar">
+        <input type="text" id="admin-search-input" class="form-control table-search-input" placeholder="Search by ID, citizen name, area, keyword...">
+
+        <select id="admin-filter-status" class="form-control" style="width: auto; min-width: 150px;">
+          <option value="all">All Statuses</option>
+          <option value="submitted">Submitted</option>
+          <option value="pending">Pending</option>
+          <option value="in progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+        </select>
+
+        <select id="admin-filter-category" class="form-control" style="width: auto; min-width: 170px;">
+          <option value="all">All Categories</option>
+        </select>
+
+        <span id="admin-table-count" style="margin-left: auto; font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">
+          Showing complaints...
+        </span>
+      </div>
+
+      <!-- Complaints Data Table -->
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Complaint ID</th>
+              <th>Citizen</th>
+              <th>Category</th>
+              <th>Area / Landmark</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-complaints-tbody">
+            <!-- Filled dynamically by dashboard.js -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW 6: CITY ANALYTICS & CHARTS
+         ----------------------------------------------------------------------- -->
+    <section id="view-analytics" class="page-view">
+      <div style="margin-bottom: 24px;">
+        <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--charcoal-dark);">
+          <i class="fa-solid fa-chart-pie" style="color: var(--primary-green);"></i> Waste Collection Analytics &amp; Reports
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">
+          Data-driven metrics and charts to monitor municipal cleanup performance and waste hotspots.
+        </p>
+      </div>
+
+      <!-- Summary Metrics Bar -->
+      <div class="analytics-summary-box">
+        <div class="summary-metric">
+          <h4 id="analytics-total-reports">0</h4>
+          <p>Total Complaints Logged</p>
+        </div>
+        <div class="summary-metric">
+          <h4 id="analytics-resolution-rate">0%</h4>
+          <p>Resolution Rate</p>
+        </div>
+        <div class="summary-metric">
+          <h4 id="analytics-active-complaints">0</h4>
+          <p>Active Unresolved</p>
+        </div>
+        <div class="summary-metric">
+          <h4 id="analytics-resolved-count">0</h4>
+          <p>Cleanups Completed</p>
+        </div>
+      </div>
+
+      <!-- 2-Column Charts Grid -->
+      <div class="analytics-grid">
+        <!-- Chart 1: Garbage Categories -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <h3><i class="fa-solid fa-chart-pie" style="color: var(--primary-green);"></i> Waste Types Breakdown</h3>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">By Category</span>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-category"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Reports by Area -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <h3><i class="fa-solid fa-chart-column" style="color: var(--primary-green);"></i> Hotspots by City Ward</h3>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">Frequency per Zone</span>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-area"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 3: Monthly Trend -->
+      <div class="chart-card" style="margin-bottom: 30px;">
+        <div class="chart-card-header">
+          <h3><i class="fa-solid fa-arrow-trend-up" style="color: #2563eb;"></i> Monthly Reports vs Resolution Trends</h3>
+          <span style="font-size: 0.8rem; color: var(--text-secondary);">Last 5 Months</span>
+        </div>
+        <div class="chart-canvas-wrap" style="height: 240px;">
+          <canvas id="chart-trend"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW 7: ABOUT PROJECT
+         ----------------------------------------------------------------------- -->
+    <section id="view-about" class="page-view">
+      <div class="about-hero">
+        <div style="max-width: 800px;">
+          <span class="hero-pill" style="background: var(--light-green); color: var(--primary-green); border: 1px solid #bbf7d0;">
+            <i class="fa-solid fa-graduation-cap"></i> College Community Service Project
+          </span>
+          <h2 style="font-size: 2.2rem; font-weight: 800; color: var(--charcoal-dark); margin: 12px 0;">
+            Public Waste Collection Monitoring System
+          </h2>
+          <p style="font-size: 1.05rem; color: #475569; line-height: 1.7;">
+            Uncollected waste, overflowing municipal dustbins, and open dumping represent critical public health hazards and environmental degradation in urban communities. This web application bridges the gap between active citizens and municipal sanitation departments.
+          </p>
+        </div>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-card">
+          <div class="about-card-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+          <h3>The Problem</h3>
+          <ul>
+            <li>Overflowing community bins left unattended for days cause foul odor, spread diseases, and attract stray animals.</li>
+            <li>Citizens lack an easy, transparent channel to report illegal garbage dumping.</li>
+            <li>Municipal authorities struggle with manual logging and lack real-time visibility into ward-level garbage hotspots.</li>
+          </ul>
+        </div>
+
+        <div class="about-card">
+          <div class="about-card-icon"><i class="fa-solid fa-lightbulb"></i></div>
+          <h3>The Solution</h3>
+          <ul>
+            <li>A streamlined mobile-first reporting platform requiring no complex login to file reports.</li>
+            <li>GPS-assisted location pinpointing and photo evidence for verified dispatches.</li>
+            <li>Transparent 4-stage tracking timeline (Submitted, Pending, In Progress, Resolved).</li>
+            <li>Municipal dashboard with status management and resolution notes.</li>
+          </ul>
+        </div>
+
+        <div class="about-card">
+          <div class="about-card-icon"><i class="fa-solid fa-users"></i></div>
+          <h3>Citizen Benefits</h3>
+          <ul>
+            <li>Fast reporting in under 60 seconds with photographic proof.</li>
+            <li>Unique Complaint ID to track status anytime without registration hassles.</li>
+            <li>Empowerment to take active ownership of neighborhood hygiene.</li>
+            <li>Clear confirmation when garbage has been collected.</li>
+          </ul>
+        </div>
+
+        <div class="about-card">
+          <div class="about-card-icon"><i class="fa-solid fa-city"></i></div>
+          <h3>Municipal Authority Benefits</h3>
+          <ul>
+            <li>Centralized real-time queue of all citizen complaints across wards.</li>
+            <li>Automated categorization (plastic, construction, organic, overflowing bins).</li>
+            <li>GPS coordinate map integration to guide dumper trucks directly to the site.</li>
+            <li>Analytics charts for resource allocation and monitoring ward performance.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 4-Student Team Presentation Section -->
+      <div class="team-box">
+        <h3 style="font-size: 1.4rem; font-weight: 700; color: var(--charcoal-dark);">Project Team (4 Members)</h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 4px;">
+          Collaborative civic-tech project designed, developed, and demonstrated by undergraduate college students.
+        </p>
+
+        <div class="team-grid">
+          <div class="member-card">
+            <div class="member-avatar">S1</div>
+            <h4>Student 1</h4>
+            <p>Project Lead &amp; Citizen UI (Home, Report Form, &amp; Location)</p>
+          </div>
+          <div class="member-card">
+            <div class="member-avatar">S2</div>
+            <h4>Student 2</h4>
+            <p>Citizen Tracking, Timeline &amp; My Complaints Module</p>
+          </div>
+          <div class="member-card">
+            <div class="member-avatar">S3</div>
+            <h4>Student 3</h4>
+            <p>Municipal Authority Dashboard &amp; Status Management</p>
+          </div>
+          <div class="member-card">
+            <div class="member-avatar">S4</div>
+            <h4>Student 4</h4>
+            <p>City Analytics, Chart.js &amp; OpenStreetMap Integration</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       MODALS
+       ========================================================================= -->
+
+  <!-- Modal 1: Report Submitted Successfully -->
+  <div class="modal-overlay" id="report-success-modal">
+    <div class="modal-dialog">
+      <div class="modal-body" style="text-align: center; padding: 36px 24px;">
+        <div class="success-check-icon"><i class="fa-solid fa-check"></i></div>
+        <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--charcoal-dark); margin-bottom: 6px;">Report Submitted Successfully!</h3>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+          Your garbage report has been logged and forwarded to the municipal sanitation team.
+        </p>
+
+        <div class="generated-id-box">
+          <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: #64748b; display: block; margin-bottom: 2px;">Your Tracking Complaint ID</span>
+          <div class="generated-id-text" id="modal-complaint-id">PWC-2026-XXXX</div>
+        </div>
+
+        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 24px;">
+          Please save or copy this Complaint ID to check progress at any time.
+        </p>
+
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <button class="btn btn-primary" id="modal-btn-track">
+            <i class="fa-solid fa-magnifying-glass"></i> Track Status Now
+          </button>
+          <button class="btn btn-secondary" id="modal-btn-view-all">
+            <i class="fa-solid fa-list"></i> View in My Complaints
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Municipal Status Update -->
+  <div class="modal-overlay" id="status-update-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-pen-to-square" style="color: var(--primary-green);"></i> Update Complaint Status</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <form id="status-update-form">
+        <div class="modal-body">
+          <div style="background: #f8fafc; padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 18px; border: 1px solid var(--border-color);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <strong id="modal-update-id" style="color: var(--primary-green); font-size: 1.1rem;">-</strong>
+                <span id="modal-update-citizen" style="display: block; font-size: 0.85rem; color: #64748b;">-</span>
+              </div>
+              <span id="modal-update-current-status" class="status-badge status-submitted">-</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-select-status">Change Status To <span class="required">*</span></label>
+            <select id="modal-select-status" class="form-control" required>
+              <option value="Submitted">Submitted (Under initial triage)</option>
+              <option value="Pending">Pending (Assigned to ward inspector)</option>
+              <option value="In Progress">In Progress (Cleanup vehicle dispatched)</option>
+              <option value="Resolved">Resolved (Waste cleared & sanitized)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-resolution-note">Municipal Resolution Note</label>
+            <textarea id="modal-resolution-note" class="form-control" rows="3" placeholder="e.g. Dumper truck MH-04 dispatched. Waste completely cleared by morning squad."></textarea>
+            <span class="form-helper">This note will be visible to the citizen on their tracking timeline.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-check"></i> Save &amp; Update Status
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: View Full Complaint Details -->
+  <div class="modal-overlay" id="complaint-detail-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <h3 id="modal-detail-id" style="color: var(--primary-green); font-size: 1.25rem;">PWC-XXXX</h3>
+          <span id="modal-detail-status" class="status-badge status-submitted">-</span>
+        </div>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom: 16px; border-radius: var(--radius-sm); overflow: hidden; max-height: 220px; background: #000;">
+          <img id="modal-detail-photo" src="" alt="Complaint Photo" style="width: 100%; max-height: 220px; object-fit: contain;">
+        </div>
+
+        <div class="detail-summary-grid" style="margin-top: 0; padding-top: 0; border: none;">
+          <div>
+            <div class="detail-item">
+              <span class="detail-label">Citizen</span>
+              <div class="detail-value" id="modal-detail-citizen">-</div>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Phone</span>
+              <div class="detail-value" id="modal-detail-mobile">-</div>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Category</span>
+              <div class="detail-value" id="modal-detail-cat">-</div>
+            </div>
+          </div>
+          <div>
+            <div class="detail-item">
+              <span class="detail-label">Date Logged</span>
+              <div class="detail-value" id="modal-detail-date">-</div>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Area</span>
+              <div class="detail-value" id="modal-detail-area">-</div>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">GPS Coords</span>
+              <div class="detail-value" id="modal-detail-coords" style="font-family: monospace;">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <span class="detail-label">Address / Landmark</span>
+          <div class="detail-value" id="modal-detail-address">-</div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <span class="detail-label">Description</span>
+          <p style="font-size: 0.9rem; color: #334155; margin-top: 2px;" id="modal-detail-desc">-</p>
+        </div>
+
+        <div style="margin-top: 18px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--charcoal-dark); margin-bottom: 8px;">Audit History &amp; Timeline</h4>
+          <ul id="modal-detail-history" style="list-style: none; padding: 0;">
+            <!-- History entries rendered by dashboard.js -->
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Reset Demo Data Confirmation -->
+  <div class="modal-overlay" id="reset-demo-modal">
+    <div class="modal-dialog" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 style="color: #d97706;"><i class="fa-solid fa-triangle-exclamation"></i> Reset Demo Data?</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-primary); font-size: 0.95rem; line-height: 1.5;">
+          This will restore the initial set of 6 sample demo complaints (with Submitted, Pending, In Progress, and Resolved states).
+        </p>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 8px;">
+          Any new complaints submitted during this browser session will be replaced by the default sample set.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-reset" style="background: #d97706;">
+          <i class="fa-solid fa-rotate-left"></i> Confirm Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       TOAST CONTAINER
+       ========================================================================= -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- =========================================================================
+       SITE FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <h4><i class="fa-solid fa-recycle" style="color: var(--accent-green);"></i> CleanCityMonitor</h4>
+          <p>
+            A civic-technology initiative designed to facilitate transparent public waste reporting, prompt municipal response, and cleaner urban neighborhoods.
+          </p>
+          <div style="margin-top: 14px; font-size: 0.8rem; color: #94a3b8;">
+            <i class="fa-solid fa-laptop-code"></i> Built for Undergraduate College Community Service Presentation.
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h5>Citizen Quick Links</h5>
+          <ul class="footer-links">
+            <li><a href="#home" data-view="home">Home Page</a></li>
+            <li><a href="#report" data-view="report">Report Garbage</a></li>
+            <li><a href="#track" data-view="track">Track Complaint</a></li>
+            <li><a href="#my-complaints" data-view="my-complaints">My Complaints</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Administration</h5>
+          <ul class="footer-links">
+            <li><a href="#dashboard" data-view="dashboard">Municipal Dashboard</a></li>
+            <li><a href="#analytics" data-view="analytics">City Waste Analytics</a></li>
+            <li><a href="#about" data-view="about">About Project</a></li>
+            <li><a href="javascript:void(0)" onclick="App.openResetConfirmModal()">Reset Demo Data</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 Public Waste Collection Monitoring System. Free &amp; Open Source College Project.</div>
+        <div>Designed with HTML, CSS, JavaScript, Leaflet &amp; Chart.js</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       JAVASCRIPT LIBRARIES & MODULES
+       ========================================================================= -->
+  <!-- Leaflet Map JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+  <!-- Chart.js for Civic Analytics -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <!-- Application Modules -->
+  <script src="js/data.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/tracking.js"></script>
+  <script src="js/my-complaints.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
